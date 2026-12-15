@@ -156,7 +156,7 @@ Additional rules:
 
 - `model` is required and `messages` must be a non-empty array.
 - `max_tokens` and `max_completion_tokens` both map to `max_output_tokens`; if both are present they must be equal.
-- Because the native Responses endpoint requires at least 16 output tokens, a client-supplied limit from 0 through 15 is rejected locally on Responses-backed routes rather than silently clamped beyond the Chat upper bound. Native Chat routes retain non-streaming `max_tokens: 0` prewarm requests when thinking is disabled; Vekil returns empty content with `stop_reason: "max_tokens"`, and rejects zero-token requests that enable streaming or thinking.
+- Because the native Responses endpoint requires at least 16 output tokens, a client-supplied limit from 0 through 15 is rejected locally on Responses-backed routes rather than silently clamped beyond the Chat upper bound. Anthropic `POST /v1/messages` is the exception for 1 through 15: clients such as Claude Code check that a model is available with `max_tokens: 1` and ignore the content, so Vekil raises those limits to 16 on Responses-backed routes, including policy models, as its count-tokens probe already does. `max_tokens: 0` is still rejected there. Native Chat routes retain non-streaming `max_tokens: 0` prewarm requests when thinking is disabled; Vekil returns empty content with `stop_reason: "max_tokens"`, and rejects zero-token requests that enable streaming or thinking.
 - `response_format` accepts `text`, `json_object`, and `json_schema`.
 - `tool_choice` accepts `none`, `auto`, `required`, or a declared named function.
 - Message content supports text and ordered content parts. HTTP(S) images and base64 image data URLs are accepted only in user messages.
